@@ -3,8 +3,9 @@
  * Handles weather data fetching using Google APIs and OpenWeatherMap
  */
 
-const GOOGLE_API_KEY = 'AIzaSyCyWu7HDmYoVrxFAUCUfyJClMks33E6zBI';
-const OPENWEATHER_API_KEY = 'demo';
+function getGoogleApiKey(): string | undefined {
+  return process.env.EXPO_PUBLIC_GOOGLE_API_KEY?.trim() || undefined;
+}
 
 export interface WeatherCondition {
   location: string;
@@ -25,7 +26,14 @@ export class WeatherService {
    */
   static async getLocationName(latitude: number, longitude: number): Promise<string> {
     try {
-      const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${GOOGLE_API_KEY}`;
+      const key = getGoogleApiKey();
+      if (!key) {
+        console.warn(
+          'WeatherService: EXPO_PUBLIC_GOOGLE_API_KEY is not set — using Unknown Location'
+        );
+        return 'Unknown Location';
+      }
+      const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${key}`;
       const response = await fetch(url);
       const data = await response.json();
       
@@ -63,16 +71,16 @@ export class WeatherService {
   
   /**
    * Get weather data for coordinates
-   * Note: This uses a demo API key. In production, you'd need a real OpenWeatherMap API key
+   * Uses simulated weather. For live forecasts, enable OpenWeatherMap and set EXPO_PUBLIC_OPENWEATHER_API_KEY in `.env`
    */
   static async getWeatherForLocation(latitude: number, longitude: number): Promise<WeatherCondition> {
     try {
       // Get location name
       const locationName = await this.getLocationName(latitude, longitude);
       
-      // For demo purposes, we'll simulate weather data
-      // In production, use a real weather API like OpenWeatherMap:
-      // const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${OPENWEATHER_API_KEY}&units=metric`;
+      // Simulated weather. Real API example (after setting EXPO_PUBLIC_OPENWEATHER_API_KEY):
+      // const owKey = process.env.EXPO_PUBLIC_OPENWEATHER_API_KEY;
+      // const weatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${owKey}&units=metric`;
       
       const conditions = ['Clear', 'Partly Cloudy', 'Cloudy', 'Light Rain', 'Sunny'];
       const icons = ['☀️', '⛅', '☁️', '🌧️', '🌞'];

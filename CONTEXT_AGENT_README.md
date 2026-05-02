@@ -28,16 +28,18 @@ The Context Agent is an intelligent assistant powered by **Nemotron-Nano-9B-v2**
 
 ## API Configuration
 
-### Nemotron API
-```typescript
-const NEMOTRON_API_URL = 'https://integrate.api.nvidia.com/v1/chat/completions'
-const NEMOTRON_API_KEY = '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'
-```
+Set variables in `.env` (copy from `.env.example`). Expo embeds **public** prefixed variables at build time — never commit `.env`; rotate any keys that were ever pushed.
 
-### Google Weather API
-```typescript
-const GOOGLE_API_KEY = 'AIzaSyCyWu7HDmYoVrxFAUCUfyJClMks33E6zBI'
-```
+### Nemotron (quest generation — `services/questPlannerAgent.ts`)
+- `EXPO_PUBLIC_NVIDIA_API_URL` — full chat completions URL, e.g. `https://integrate.api.nvidia.com/v1/chat/completions`
+- `EXPO_PUBLIC_NVIDIA_API_KEY` — Bearer token (`nvapi-...`)
+- `EXPO_PUBLIC_NVIDIA_MODEL_ID` — e.g. `nvidia/nvidia-nemotron-nano-9b-v2`
+
+### Google Maps (geocoding + Places — `services/contextAgent.ts`, `services/weatherService.ts`)
+- `EXPO_PUBLIC_GOOGLE_API_KEY`
+
+### OpenWeatherMap (optional — simulated weather unless you wire the API)
+- `EXPO_PUBLIC_OPENWEATHER_API_KEY`
 
 ## Usage
 

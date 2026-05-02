@@ -9,7 +9,7 @@ import { Colors } from '@/constants/Colors';
 
 // Create a custom theme based on our color scheme
 const CustomTheme = {
-  dark: false,
+  dark: false, 
   colors: {
     primary: Colors.tint,
     background: Colors.background,

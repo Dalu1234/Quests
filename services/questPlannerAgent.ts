@@ -5,9 +5,11 @@ import axios from 'axios';
 import { Quest, QuestCategory, QuestDifficulty } from '../types/Quest';
 import { contextAgent, QuestContext } from './contextAgent';
 
-// NVIDIA API configuration
-const NVIDIA_API_BASE = 'https://integrate.api.nvidia.com/v1';
-const API_KEY = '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';
+const NVIDIA_CHAT_URL = process.env.EXPO_PUBLIC_NVIDIA_API_URL?.trim();
+const NVIDIA_API_KEY = process.env.EXPO_PUBLIC_NVIDIA_API_KEY?.trim();
+const NVIDIA_MODEL =
+  process.env.EXPO_PUBLIC_NVIDIA_MODEL_ID?.trim() ??
+  'nvidia/nvidia-nemotron-nano-9b-v2';
 
 interface UserSituation {
   goal: string;           // e.g., "walk more", "learn guitar", "be more social"
@@ -35,11 +37,18 @@ interface GeneratedQuestData {
 
 class QuestPlannerAgent {
   private async callNvidiaAPI(prompt: string): Promise<string> {
+    if (!NVIDIA_CHAT_URL || !NVIDIA_API_KEY) {
+      console.error(
+        'Missing NVIDIA config: set EXPO_PUBLIC_NVIDIA_API_URL and EXPO_PUBLIC_NVIDIA_API_KEY in .env'
+      );
+      throw new Error('NVIDIA API is not configured (check .env)');
+    }
+
     try {
       const response = await axios.post(
-        `${NVIDIA_API_BASE}/chat/completions`,
+        NVIDIA_CHAT_URL,
         {
-          model: "nvidia/nvidia-nemotron-nano-9b-v2",
+          model: NVIDIA_MODEL,
           messages: [
             {
               role: "system",
@@ -56,7 +65,7 @@ class QuestPlannerAgent {
         },
         {
           headers: {
-            'Authorization': `Bearer ${API_KEY}`,
+            'Authorization': `Bearer ${NVIDIA_API_KEY}`,
             'Content-Type': 'application/json'
           }
         }

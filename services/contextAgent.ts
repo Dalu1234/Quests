@@ -72,9 +72,14 @@ export class ContextAgent {
    * Reverse geocode coordinates to get city name
    */
   private async reverseGeocode(latitude: number, longitude: number): Promise<string | null> {
+    const googleKey = process.env.EXPO_PUBLIC_GOOGLE_API_KEY?.trim();
+    if (!googleKey) {
+      console.warn('Context Agent: EXPO_PUBLIC_GOOGLE_API_KEY is not set — skipping reverse geocode');
+      return null;
+    }
     try {
       const response = await fetch(
-        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${process.env.EXPO_PUBLIC_GOOGLE_API_KEY}`
+        `https://maps.googleapis.com/maps/api/geocode/json?latlng=${latitude},${longitude}&key=${googleKey}`
       );
       const data = await response.json();
       
@@ -97,9 +102,14 @@ export class ContextAgent {
    * Find nearby points of interest
    */
   private async nearbyPOIs(latitude: number, longitude: number, query: string): Promise<Array<{name: string; type: string; distance?: number}>> {
+    const googleKey = process.env.EXPO_PUBLIC_GOOGLE_API_KEY?.trim();
+    if (!googleKey) {
+      console.warn('Context Agent: EXPO_PUBLIC_GOOGLE_API_KEY is not set — skipping Places search');
+      return [];
+    }
     try {
       const response = await fetch(
-        `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${latitude},${longitude}&radius=2000&keyword=${encodeURIComponent(query)}&key=${process.env.EXPO_PUBLIC_GOOGLE_API_KEY}`
+        `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${latitude},${longitude}&radius=2000&keyword=${encodeURIComponent(query)}&key=${googleKey}`
       );
       const data = await response.json();
       
